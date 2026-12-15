@@ -1,4 +1,4 @@
-project_id = "portfolio-booking-platform"
+project_id = "portfolio-backend"
 
 [functions.submit-contact]
 verify_jwt = false
