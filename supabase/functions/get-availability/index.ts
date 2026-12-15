@@ -4,10 +4,11 @@ import { getBusyIntervals } from '../_shared/calendar.ts';
 
 const overlaps = (aStart: Date, aEnd: Date, bStart: Date, bEnd: Date) => aStart < bEnd && aEnd > bStart;
 const dateInTimezone = (date: string, time: string, timezone: string) => {
-  const reference = new Date(`${date}T${time}:00Z`);
+  const normalizedTime = time.includes(':') ? time.split(':').slice(0, 2).join(':') : time;
+  const reference = new Date(`${date}T${normalizedTime}:00Z`);
   const parts = new Intl.DateTimeFormat('en-CA', { timeZone: timezone, year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).formatToParts(reference).reduce<Record<string, string>>((result, part) => ({ ...result, [part.type]: part.value }), {});
   const utcGuess = Date.UTC(Number(parts.year), Number(parts.month) - 1, Number(parts.day), Number(parts.hour), Number(parts.minute));
-  const desired = Date.parse(`${date}T${time}:00Z`);
+  const desired = Date.parse(`${date}T${normalizedTime}:00Z`);
   return new Date(utcGuess + (desired - utcGuess));
 };
 
