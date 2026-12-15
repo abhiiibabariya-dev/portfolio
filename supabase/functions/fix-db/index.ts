@@ -36,6 +36,17 @@ const INSERT_RULES_SQL = `insert into public.availability_rules(weekday, start_l
 select weekday, '10:00'::time, '19:00'::time, 'Asia/Kolkata', 30, 15, 15 from generate_series(1, 5) as weekday
 where not exists (select 1 from public.availability_rules);`;
 
+const INSERT_MEETING_TYPES_SQL = `insert into public.meeting_types(slug, name, description, duration_minutes, min_duration_minutes, max_duration_minutes, approval_mode, video_mode, active, sort_order)
+select * from (values
+  ('job-interview', 'Job Interview', 'Professional interview for cybersecurity, DFIR, SOC, incident response, or security engineering roles.', 45, 45, 45, 'AUTO_CONFIRM', 'GOOGLE_MEET', true, 1),
+  ('recruiter-discussion', 'Recruiter Discussion', 'Discuss roles, hiring requirements, and professional background.', 30, 30, 30, 'AUTO_CONFIRM', 'GOOGLE_MEET', true, 2),
+  ('technical-interview', 'Technical Interview', 'Technical conversation on DFIR, incident response, SOC, SIEM engineering, and threat detection.', 60, 60, 60, 'MANUAL_APPROVAL', 'GOOGLE_MEET', true, 3),
+  ('cybersecurity-consultation', 'Cybersecurity Consultation', 'Professional discussion about cybersecurity operations, automation, or security architecture.', 60, 60, 60, 'MANUAL_APPROVAL', 'GOOGLE_MEET', true, 4),
+  ('quick-introduction', 'Quick Introduction', 'A concise introductory conversation.', 15, 15, 15, 'AUTO_CONFIRM', 'GOOGLE_MEET', true, 5),
+  ('custom-meeting', 'Custom Meeting', 'For another professional discussion with a selectable duration.', 30, 15, 90, 'MANUAL_APPROVAL', 'MANUAL', true, 6)
+) as v(slug, name, description, duration_minutes, min_duration_minutes, max_duration_minutes, approval_mode, video_mode, active, sort_order)
+where not exists (select 1 from public.meeting_types where slug = v.slug);`;
+
 Deno.serve(async request => {
   const origin = request.headers.get('origin');
   if (request.method === 'OPTIONS') {
@@ -64,6 +75,10 @@ Deno.serve(async request => {
     // Insert availability rules
     const { error: rulesError } = await db.rpc('pg_exec', { sql: INSERT_RULES_SQL });
     if (rulesError) throw rulesError;
+
+    // Seed meeting types
+    const { error: typesError } = await db.rpc('pg_exec', { sql: INSERT_MEETING_TYPES_SQL });
+    if (typesError) throw typesError;
 
     return new Response(JSON.stringify({ success: true, message: 'Database fixed successfully' }), {
       status: 200,
