@@ -29,7 +29,11 @@ Deno.serve(async request => {
     const meetingTypeId = clean(body.meetingTypeId, 64);
     const duration = Number(body.durationMinutes);
     if (!/^\d{4}-\d{2}-\d{2}$/.test(date) || !meetingTypeId || !Number.isInteger(duration)) return json({ error: 'INVALID_PAYLOAD' }, 400, origin);
-    const { data: type, error: typeError } = await db.from('meeting_types').select('*').eq('active', true).or(`id.eq.${meetingTypeId},slug.eq.${meetingTypeId}`).single();
+    let { data: type, error: typeError } = await db.from('meeting_types').select('*').eq('id', meetingTypeId).eq('active', true).single();
+    if (typeError || !type) {
+      const { data, error } = await db.from('meeting_types').select('*').eq('slug', meetingTypeId).eq('active', true).single();
+      if (!error && data) { type = data; typeError = null; }
+    }
     if (typeError || !type || duration < type.min_duration_minutes || duration > type.max_duration_minutes || (type.min_duration_minutes === type.max_duration_minutes && duration !== type.duration_minutes)) return json({ error: 'INVALID_MEETING_TYPE' }, 400, origin);
     const meetingTimezone = 'Asia/Kolkata';
     const weekday = new Date(`${date}T12:00:00Z`).getUTCDay();
