@@ -1,5 +1,5 @@
 import React, { useEffect } from 'react';
-import { Routes, Route, useLocation } from 'react-router-dom';
+import { Routes, Route, useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import { SiteNavbar } from './components/SiteNavbar';
 import { TelemetryBackground } from './components/TelemetryBackground';
 import { HomePage } from './pages/HomePage';
@@ -34,12 +34,26 @@ function PageTransition() {
   return <div key={pathname} className="page-transition" aria-hidden="true" />;
 }
 
+function SPARedirect() {
+  const [searchParams] = useSearchParams();
+  const navigate = useNavigate();
+  const redirectPath = searchParams.get('__spa_redirect__');
+  useEffect(() => {
+    if (redirectPath) {
+      const cleanPath = redirectPath.replace(/^\/portfolio/, '') || '/';
+      navigate(cleanPath, { replace: true });
+    }
+  }, [redirectPath, navigate]);
+  return null;
+}
+
 export const App: React.FC = () => (
   <div className="min-h-screen bg-[#0a0a0b] text-[#f0efea] overflow-x-hidden">
     <TelemetryBackground />
     <div className="fixed inset-0 pointer-events-none z-0" style={{ backgroundImage: 'linear-gradient(rgba(255,255,255,0.012) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,0.012) 1px, transparent 1px)', backgroundSize: '64px 64px' }} />
     <ScrollToTop />
     <PageTransition />
+    <SPARedirect />
     <SiteNavbar />
     <main className="relative z-10">
       <Routes>
