@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <title>Abhishek Babariya | Portfolio</title>
+    <meta charset="utf-8" />
+    <script type="text/javascript">
+      // Single Page App fallback for GitHub Pages
+      // Redirects all client-side routes back to index.html
+      var path = window.location.pathname;
+      var newPath = '/portfolio/';
+      if (path.startsWith('/portfolio/')) {
+        newPath = '/portfolio/';
+      }
+      var url = newPath + '?__spa_redirect__=' + encodeURIComponent(path + window.location.search + window.location.hash);
+      window.location.replace(url);
+    </script>
+  </head>
+  <body>
+    <noscript>
+      <meta http-equiv="refresh" content="0; URL='/portfolio/'" />
+    </noscript>
+  </body>
+</html>
