@@ -1,5 +1,5 @@
 import React, { useEffect } from 'react';
-import { Routes, Route, useLocation, useNavigate, useSearchParams } from 'react-router-dom';
+import { Routes, Route, useLocation, useNavigate } from 'react-router-dom';
 import { SiteNavbar } from './components/SiteNavbar';
 import { TelemetryBackground } from './components/TelemetryBackground';
 import { HomePage } from './pages/HomePage';
@@ -35,15 +35,15 @@ function PageTransition() {
 }
 
 function SPARedirect() {
-  const [searchParams] = useSearchParams();
   const navigate = useNavigate();
-  const redirectPath = searchParams.get('__spa_redirect__');
   useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    const redirectPath = params.get('__spa_redirect__');
     if (redirectPath) {
       const cleanPath = redirectPath.replace(/^\/portfolio/, '') || '/';
       navigate(cleanPath, { replace: true });
     }
-  }, [redirectPath, navigate]);
+  }, [navigate]);
   return null;
 }
 
