@@ -3,11 +3,12 @@ import { ensureOrigin } from '../_shared/security.ts';
 import { sendBookingConfirmed } from '../_shared/email.ts';
 
 Deno.serve(async request => {
+  const origin = request.headers.get('origin');
   const preflight = options(request);
   if (preflight) return preflight;
-  if (request.method !== 'POST' || !ensureOrigin(request)) return json({ error: 'FORBIDDEN' }, 403);
+  if (request.method !== 'POST' || !ensureOrigin(request)) return json({ error: 'FORBIDDEN' }, 403, origin);
   const secret = request.headers.get('x-reminder-secret');
-  if (!Deno.env.get('REMINDER_CRON_SECRET') || secret !== Deno.env.get('REMINDER_CRON_SECRET')) return json({ error: 'FORBIDDEN' }, 403);
+  if (!Deno.env.get('REMINDER_CRON_SECRET') || secret !== Deno.env.get('REMINDER_CRON_SECRET')) return json({ error: 'FORBIDDEN' }, 403, origin);
   try {
     const db = adminClient();
     const { data: reminders, error } = await db.from('meeting_reminders').select('id,reminder_kind,meeting_bookings!inner(booking_reference,visitor_name,visitor_email,visitor_company,start_time_utc,end_time_utc,visitor_timezone,google_meet_link,meeting_types(name))').is('sent_at', null).lte('scheduled_for', new Date().toISOString()).eq('meeting_bookings.status', 'CONFIRMED').limit(100);
@@ -20,9 +21,9 @@ Deno.serve(async request => {
       if (updateError) throw updateError;
       sent += 1;
     }
-    return json({ sent });
+    return json({ sent }, 200, origin);
   } catch (error) {
     console.error(error);
-    return json({ error: error instanceof Error ? error.message : 'REMINDER_FAILED' }, 400);
+    return json({ error: error instanceof Error ? error.message : 'REMINDER_FAILED' }, 400, origin);
   }
 });

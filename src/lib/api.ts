@@ -3,7 +3,10 @@ import type { AvailabilitySlot, BookingPayload, ContactPayload, MeetingType } fr
 
 const invoke = async <T>(name: string, body?: Record<string, unknown>) => {
   const { data, error } = await requireSupabase().functions.invoke<T>(name, { body });
-  if (error) throw new Error(error.message || 'Secure service request failed.');
+  if (error) {
+    const detail = typeof error?.body === 'string' ? error.body : JSON.stringify(error?.body);
+    throw new Error(detail || error.message || 'Secure service request failed.');
+  }
   if (data === null) throw new Error('Secure service returned no data.');
   return data;
 };

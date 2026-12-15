@@ -12,9 +12,10 @@ const dateInTimezone = (date: string, time: string, timezone: string) => {
 };
 
 Deno.serve(async request => {
+  const origin = request.headers.get('origin');
   const preflight = options(request);
   if (preflight) return preflight;
-  if (request.method !== 'POST' || !ensureOrigin(request)) return json({ error: 'FORBIDDEN' }, 403);
+  if (request.method !== 'POST' || !ensureOrigin(request)) return json({ error: 'FORBIDDEN' }, 403, origin);
   try {
     await ensureRateLimit(request, 'availability', 60, 60);
     const body = await request.json();
@@ -22,14 +23,14 @@ Deno.serve(async request => {
     if (body.action === 'meeting-types') {
       const { data, error } = await db.from('meeting_types').select('*').eq('active', true).order('sort_order');
       if (error) throw error;
-      return json({ meetingTypes: data.map(type => ({ id: type.id, slug: type.slug, name: type.name, description: type.description, durationMinutes: type.duration_minutes, minDurationMinutes: type.min_duration_minutes, maxDurationMinutes: type.max_duration_minutes, approvalMode: type.approval_mode, videoMode: type.video_mode })) });
+      return json({ meetingTypes: data.map(type => ({ id: type.id, slug: type.slug, name: type.name, description: type.description, durationMinutes: type.duration_minutes, minDurationMinutes: type.min_duration_minutes, maxDurationMinutes: type.max_duration_minutes, approvalMode: type.approval_mode, videoMode: type.video_mode })), origin });
     }
     const date = clean(body.date, 10);
     const meetingTypeId = clean(body.meetingTypeId, 64);
     const duration = Number(body.durationMinutes);
-    if (!/^\d{4}-\d{2}-\d{2}$/.test(date) || !meetingTypeId || !Number.isInteger(duration)) return json({ error: 'INVALID_PAYLOAD' }, 400);
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(date) || !meetingTypeId || !Number.isInteger(duration)) return json({ error: 'INVALID_PAYLOAD' }, 400, origin);
     const { data: type, error: typeError } = await db.from('meeting_types').select('*').eq('id', meetingTypeId).eq('active', true).single();
-    if (typeError || !type || duration < type.min_duration_minutes || duration > type.max_duration_minutes || (type.min_duration_minutes === type.max_duration_minutes && duration !== type.duration_minutes)) return json({ error: 'INVALID_MEETING_TYPE' }, 400);
+    if (typeError || !type || duration < type.min_duration_minutes || duration > type.max_duration_minutes || (type.min_duration_minutes === type.max_duration_minutes && duration !== type.duration_minutes)) return json({ error: 'INVALID_MEETING_TYPE' }, 400, origin);
     const meetingTimezone = 'Asia/Kolkata';
     const weekday = new Date(`${date}T12:00:00Z`).getUTCDay();
     const { data: rules, error: ruleError } = await db.from('availability_rules').select('*').eq('weekday', weekday).eq('active', true);
@@ -55,9 +56,9 @@ Deno.serve(async request => {
         slots.push({ startTimeUtc: start.toISOString(), endTimeUtc: end.toISOString(), available });
       }
     }
-    return json({ slots, meetingTimezone });
+    return json({ slots, meetingTimezone }, 200, origin);
   } catch (error) {
     console.error(error);
-    return json({ error: error instanceof Error ? error.message : 'AVAILABILITY_FAILED' }, 400);
+    return json({ error: error instanceof Error ? error.message : 'AVAILABILITY_FAILED' }, 400, origin);
   }
 });

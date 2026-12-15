@@ -4,18 +4,19 @@ import { cancelCalendarEvent, createOrUpdateCalendarEvent } from '../_shared/cal
 import { sendBookingConfirmed, sendOwnerBookingNotice } from '../_shared/email.ts';
 
 Deno.serve(async request => {
+  const origin = request.headers.get('origin');
   const preflight = options(request);
   if (preflight) return preflight;
-  if (request.method !== 'POST' || !ensureOrigin(request)) return json({ error: 'FORBIDDEN' }, 403);
+  if (request.method !== 'POST' || !ensureOrigin(request)) return json({ error: 'FORBIDDEN' }, 403, origin);
   try {
     const admin = await requireAdmin(request);
     const body = await request.json();
     const action = clean(body.action, 32).toLowerCase();
     const bookingId = clean(body.bookingId, 64);
-    if (!bookingId || !['approve', 'reject', 'cancel'].includes(action)) return json({ error: 'INVALID_ACTION' }, 400);
+    if (!bookingId || !['approve', 'reject', 'cancel'].includes(action)) return json({ error: 'INVALID_ACTION' }, 400, origin);
     const db = adminClient();
     const { data: booking, error: bookingError } = await db.from('meeting_bookings').select('*,meeting_types(name,video_mode)').eq('id', bookingId).single();
-    if (bookingError || !booking) return json({ error: 'BOOKING_NOT_FOUND' }, 404);
+    if (bookingError || !booking) return json({ error: 'BOOKING_NOT_FOUND' }, 404, origin);
     if (action === 'reject') {
       const { error } = await db.from('meeting_bookings').update({ status: 'REJECTED' }).eq('id', booking.id);
       if (error) throw error;
@@ -32,10 +33,10 @@ Deno.serve(async request => {
       await sendOwnerBookingNotice(meeting, 'CONFIRMED');
     }
     await db.from('audit_logs').insert({ actor_id: admin.id, action: `BOOKING_${action.toUpperCase()}`, target_type: 'meeting_bookings', target_id: booking.id, metadata: { previousStatus: booking.status } });
-    return json({ ok: true });
+    return json({ ok: true }, 200, origin);
   } catch (error) {
     console.error(error);
     const message = error instanceof Error ? error.message : 'BOOKING_ACTION_FAILED';
-    return json({ error: message }, message === 'UNAUTHORIZED' || message === 'FORBIDDEN' ? 403 : 400);
+    return json({ error: message }, message === 'UNAUTHORIZED' || message === 'FORBIDDEN' ? 403 : 400, origin);
   }
 });
