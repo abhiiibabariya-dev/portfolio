@@ -23,7 +23,8 @@ Deno.serve(async request => {
     if (consumeError) throw new Error(consumeError.message.includes('RESERVATION_EXPIRED') ? 'RESERVATION_EXPIRED' : consumeError.message.includes('SLOT_UNAVAILABLE') ? 'SLOT_UNAVAILABLE' : consumeError.message);
     const emailData = { visitorName: booking.visitor_name, visitorEmail: booking.visitor_email, visitorCompany: booking.visitor_company, meetingType: type.name, startTimeUtc: booking.start_time_utc, endTimeUtc: booking.end_time_utc, timezone: booking.visitor_timezone, bookingReference: booking.booking_reference, rescheduleUrl: `${origin}/#/reschedule/${rescheduleToken}`, cancelUrl: `${origin}/#/cancel/${cancelToken}` };
     if (booking.status === 'CONFIRMED') {
-      const gcal = await createOrUpdateCalendarEvent({ ...emailData, visitorRole: booking.visitor_role, notes: booking.additional_message });
+      let gcal = { eventId: null, meetingLink: null };
+      try { gcal = await createOrUpdateCalendarEvent({ ...emailData, visitorRole: booking.visitor_role, notes: booking.additional_message }); } catch (e) { console.error('Calendar event creation failed:', e instanceof Error ? e.message : String(e)); }
       if (gcal.eventId) await db.from('meeting_bookings').update({ google_calendar_event_id: gcal.eventId, google_meet_link: gcal.meetingLink }).eq('id', booking.id);
       await sendBookingConfirmed({ ...emailData, meetingLink: gcal.meetingLink });
       await sendOwnerBookingNotice(emailData, 'CONFIRMED');

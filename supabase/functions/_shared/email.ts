@@ -36,11 +36,13 @@ export const sendContactEmails = async (contact: { name: string; email: string; 
   ]);
 };
 
+const toBase64 = (value: string) => btoa(String.fromCodePoint(...new TextEncoder().encode(value)));
+
 export const icsAttachment = (meeting: MeetingEmail) => {
   const stamp = new Date().toISOString().replace(/[-:]/g, '').replace(/\.\d{3}/, '');
   const dt = (value: string) => new Date(value).toISOString().replace(/[-:]/g, '').replace(/\.\d{3}/, '');
   const lines = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//ABHI_SEC//Meeting//EN', 'METHOD:REQUEST', 'BEGIN:VEVENT', `UID:${meeting.bookingReference}@abhi-sec`, `DTSTAMP:${stamp}`, `DTSTART:${dt(meeting.startTimeUtc)}`, `DTEND:${dt(meeting.endTimeUtc)}`, `SUMMARY:Recruiter Interview – ${meeting.visitorCompany}`, `DESCRIPTION:Meeting Type: ${meeting.meetingType}\\nRecruiter: ${meeting.visitorName}\\n${meeting.meetingLink ? `Join: ${meeting.meetingLink}` : ''}`, `ATTENDEE;CN=${meeting.visitorName}:MAILTO:${meeting.visitorEmail}`, 'END:VEVENT', 'END:VCALENDAR'];
-  return { filename: 'abhi-sec-meeting.ics', content: btoa(lines.join('\r\n')) };
+  return { filename: 'abhi-sec-meeting.ics', content: toBase64(lines.join('\r\n')) };
 };
 
 export const sendBookingReceived = (meeting: MeetingEmail) => sendEmail(meeting.visitorEmail, 'Meeting Request Received', shell('MEETING REQUEST RECEIVED', `<p>Hello ${escapeHtml(meeting.visitorName)},</p><p>Your request is recorded and is awaiting confirmation.</p><p><strong>Type:</strong> ${escapeHtml(meeting.meetingType)}<br><strong>Time:</strong> ${local(meeting.startTimeUtc, meeting.timezone)} (${escapeHtml(meeting.timezone)})</p><p style="color:#c8a96b">STATUS: PENDING CONFIRMATION</p>`));
