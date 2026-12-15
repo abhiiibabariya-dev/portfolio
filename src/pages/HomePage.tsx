@@ -2,6 +2,7 @@ import React from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowRight, CalendarDays, Download, Github, Linkedin } from 'lucide-react';
 import { PROFILE, CASE_STUDIES } from '../data/portfolioData';
+import SecurityMonitoringConsole from '../sections/SMCSection';
 
 const severityColor: Record<string, string> = { CRITICAL: '#ef4444', HIGH: '#f97316', MEDIUM: '#eab308', LOW: '#4ade80' };
 
@@ -56,5 +57,7 @@ export const HomePage: React.FC = () => (
         <div className="flex flex-wrap gap-3 mt-6"><a href="/portfolio/resume/resume.pdf" target="_blank" rel="noreferrer" className="inline-flex items-center gap-2 px-5 py-3 bg-[#c8a96b] text-[#0a0a0b] font-mono text-xs font-bold tracking-wider"><Download size={12} /> DOWNLOAD RESUME</a><Link to="/schedule" className="inline-flex items-center gap-2 px-5 py-3 border border-[#2a2a30] text-[#f0efea] font-mono text-xs font-bold tracking-wider hover:border-[#c8a96b]/50 hover:text-[#c8a96b]"><CalendarDays size={12} /> SCHEDULE INTERVIEW</Link><a href={PROFILE.linkedin} target="_blank" rel="noreferrer" className="inline-flex items-center gap-2 px-5 py-3 border border-[#2a2a30] text-[#f0efea] font-mono text-xs font-bold tracking-wider hover:border-[#c8a96b]/50 hover:text-[#c8a96b]"><Linkedin size={12} /> CONNECT ON LINKEDIN</a></div>
       </div>
     </section>
+
+    <SecurityMonitoringConsole />
   </div>
 );

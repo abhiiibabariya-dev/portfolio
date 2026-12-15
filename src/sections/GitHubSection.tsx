@@ -9,6 +9,7 @@ const REPOS = [
   ['sigma-rule-converter', 'Detection engineering utility', 'https://github.com/abhiiibabariya-dev/sigma-rule-converter'],
   ['crowdstrike-poc', 'CrowdStrike Falcon POC', 'https://github.com/abhiiibabariya-dev/crowdstrike-poc'],
   ['cyberjobs-dashboard', 'Cybersecurity job dashboard', 'https://github.com/abhiiibabariya-dev/cyberjobs-dashboard'],
+  ['SMC-Computer-Supervisor-Exam-Prep', 'SMC Computer Supervisor exam preparation site', 'https://github.com/abhiiibabariya-dev/SMC-Computer-Supervisor-Exam-Prep'],
 ];
 
 export default function GitHubSection() {

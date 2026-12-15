@@ -6,8 +6,8 @@ export interface ProjectCaseStudy {
   title: string;
   tagline: string;
   badge: string;
-  classification: 'LAB PROJECT' | 'RESEARCH PROJECT' | 'POC';
-  status: 'CLOSED' | 'OPERATIONAL' | 'VALIDATED' | 'DOCUMENTED';
+  classification: 'LAB PROJECT' | 'RESEARCH PROJECT' | 'POC' | 'PRODUCTION SYSTEM';
+  status: 'CLOSED' | 'OPERATIONAL' | 'VALIDATED' | 'DOCUMENTED' | 'LIVE';
   duration: string;
   role: string;
   verdict: string;
@@ -34,6 +34,38 @@ export interface ProjectCaseStudy {
   }[];
   learnings: string[];
   repoUrl?: string;
+  liveUrl?: string;
+  domain?: 'DFIR' | 'SOC' | 'Detection Engineering' | 'Cloud Security' | 'Mobile Forensics' | 'Security Automation' | 'Interview Scheduling' | 'Portfolio Infrastructure';
+}
+
+export interface CertificationItem {
+  id: string;
+  name: string;
+  issuer: string;
+  issueDate: string;
+  credentialId: string;
+  category: 'SIEM & Cloud' | 'DFIR & Forensics' | 'Security Essentials' | 'Standards & Governance';
+  skills: string[];
+  verificationUrl?: string;
+  badgeColor: string;
+}
+
+export interface ExperienceItem {
+  period: string;
+  status: 'CURRENT' | 'PREVIOUS';
+  role: string;
+  company: string;
+  location: string;
+  department: string;
+  summary: string;
+  highlights: string[];
+  technologies: string[];
+}
+
+export interface SkillCategory {
+  title: string;
+  code: string;
+  skills: { name: string; level: number; tag?: string }[];
 }
 
 export interface CertificationItem {
@@ -416,6 +448,140 @@ export const CASE_STUDIES: ProjectCaseStudy[] = [
       "SQLite database WAL (Write-Ahead Log) files frequently retain deleted data long after database compaction."
     ],
     repoUrl: "https://github.com/abhiiibabariya-dev"
+  },
+  {
+    id: "05",
+    slug: "interview-scheduling-system",
+    caseNumber: "CASE-005",
+    category: "Production System · Edge Functions",
+    title: "Automated Interview Scheduling & Booking Platform",
+    tagline: "Serverless interview scheduling system with Google Calendar/Meet integration, email confirmations, cancellation, and rescheduling flows.",
+    badge: "PRODUCTION SYSTEM · LIVE",
+    classification: "PRODUCTION SYSTEM",
+    status: "LIVE",
+    duration: "Ongoing",
+    role: "Full-Stack Engineer",
+    verdict: "Deployed on Supabase Edge Functions (Deno)",
+    severity: "HIGH",
+    mitreTechniques: [],
+    tags: ["Supabase Edge Functions", "Deno", "Google Calendar API", "Google Meet", "Resend Email", "PostgreSQL", "pg_cron"],
+    overview: "End-to-end interview scheduling platform built on Supabase Edge Functions. Recruiters reserve time slots, bookings are auto-confirmed with Google Calendar events and Meet links, confirmation/reminder emails are sent via Resend, and visitors can cancel or reschedule via secure token links. Includes rate limiting, origin validation, bot protection, audit logging, and pg_cron reminder automation.",
+    problem: [
+      "Manual interview coordination created email back-and-forth and scheduling conflicts.",
+      "No calendar integration meant recruiters had to manually create Meet links and send invites.",
+      "No audit trail or automated reminders for scheduled conversations.",
+    ],
+    phases: [
+      {
+        num: "01",
+        title: "Slot Reservation & Booking",
+        points: [
+          "Reserve-slot function holds a 5-minute window via advisory-locked PostgreSQL RPC (reserve_booking_slot).",
+          "create-booking consumes the reservation, inserts meeting_bookings with status enum (CONFIRMED/PENDING), and creates calendar event.",
+          "Rate limiting (per-IP per-action) and origin validation prevent abuse.",
+        ]
+      },
+      {
+        num: "02",
+        title: "Google Calendar & Meet Integration",
+        points: [
+          "OAuth 2.0 refresh-token flow obtains Google Calendar access tokens.",
+          "createOrUpdateCalendarEvent creates calendar events with conferenceData (Hangouts Meet) and populates google_calendar_event_id + google_meet_link.",
+          "cancelCalendarEvent deletes the calendar event on cancellation.",
+        ]
+      },
+      {
+        num: "03",
+        title: "Email & Reminders",
+        points: [
+          "Resend sends booking confirmations (with .ics attachment), received notices, and owner alerts.",
+          "pg_cron schedules send-reminders every 5 minutes for upcoming bookings.",
+          "Every email includes sender, recipient, department, reference, and timestamp metadata.",
+        ]
+      },
+    ],
+    iocs: [],
+    outcomes: [
+      { k: "11", v: "Edge Functions Deployed" },
+      { k: "AUTO_CONFIRM", v: "Instant Booking for Job Interviews" },
+      { k: "Google Meet", v: "Auto-Generated Meet Links" },
+      { k: "Resend", v: "Transactional Email Delivery" },
+    ],
+    learnings: [
+      "Serverless edge functions keep scheduling logic close to the database with low latency.",
+      "Advisory locks prevent double-booking under concurrent reservation attempts.",
+      "Wrapping calendar calls in try/catch ensures bookings succeed even if Google Calendar is temporarily unavailable.",
+    ],
+    repoUrl: "https://github.com/abhiiibabariya-dev",
+    liveUrl: "https://abhiiibabariya-dev.github.io/portfolio/schedule",
+    domain: "Interview Scheduling",
+  },
+  {
+    id: "06",
+    slug: "portfolio-infrastructure",
+    caseNumber: "CASE-006",
+    category: "Portfolio Infrastructure",
+    title: "Personal Portfolio & Security Monitoring Console",
+    tagline: "Full-stack cybersecurity portfolio with SMC (Security Monitoring Console) that checks GitHub activity, live threat feed, and secure contact channel.",
+    badge: "PORTFOLIO INFRASTRUCTURE · LIVE",
+    classification: "PRODUCTION SYSTEM",
+    status: "LIVE",
+    duration: "Ongoing",
+    role: "Full-Stack Engineer",
+    verdict: "Deployed on GitHub Pages + Supabase Backend",
+    severity: "MEDIUM",
+    mitreTechniques: [],
+    tags: ["React", "Vite", "Tailwind CSS", "Supabase", "GitHub Pages", "Framer Motion", "Lucide React"],
+    overview: "A comprehensive personal portfolio that documents all cybersecurity work — DFIR, SOC, detection engineering, cloud security, mobile forensics, and interview scheduling. Includes an SMC (Security Monitoring Console) that aggregates GitHub repository activity, a live threat feed with MITRE ATT&CK technique mapping, case study archive, certifications vault, and a secure contact/recruiter channel with encrypted-style inquiry handling.",
+    problem: [
+      "No single place to showcase the full breadth of cybersecurity work across DFIR, SOC, detection, and forensics.",
+      "Recruiters had no structured way to schedule interviews or send secure inquiries.",
+      "No live view of security operations posture or open-source project activity.",
+    ],
+    phases: [
+      {
+        num: "01",
+        title: "Portfolio Foundation",
+        points: [
+          "React + Vite + Tailwind CSS single-page application deployed on GitHub Pages.",
+          "Case study archive with forensic methodology, MITRE ATT&CK mapping, and evidence outcomes.",
+          "Certifications vault, experience timeline, skills radar, and education section.",
+        ]
+      },
+      {
+        num: "02",
+        title: "SMC — Security Monitoring Console",
+        points: [
+          "Live threat feed showing real-time security events with severity, MITRE technique, and status.",
+          "GitHub section linking to all open-source security tools and automation projects.",
+          "Admin dashboard for managing bookings, availability, and contact messages.",
+        ]
+      },
+      {
+        num: "03",
+        title: "Secure Communication Channels",
+        points: [
+          "Contact form with bot honeypot, rate limiting, and Resend email delivery to owner and visitor.",
+          "Recruiter fast-track channel with priority flagging for job opportunities.",
+          "Interview scheduling with calendar integration and cancellation/rescheduling.",
+        ]
+      },
+    ],
+    iocs: [],
+    outcomes: [
+      { k: "6+", v: "Case Studies Documented" },
+      { k: "11", v: "Edge Functions for Backend" },
+      { k: "GitHub Pages", v: "Static Site Hosting" },
+      { k: "SMC", v: "Security Monitoring Console Integrated" },
+    ],
+    learnings: [
+      "A portfolio should document not just what you built, but how you investigated and why it matters.",
+      "Separating public contact from recruiter fast-track improves response triage.",
+      "Integrating backend scheduling directly into the portfolio reduces recruitment friction.",
+    ],
+    repoUrl: "https://github.com/abhiiibabariya-dev/portfolio",
+    liveUrl: "https://abhiiibabariya-dev.github.io/portfolio/",
+    domain: "Portfolio Infrastructure",
   }
 ];
 

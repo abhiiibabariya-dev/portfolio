@@ -20,6 +20,7 @@ import { InterviewPage } from './pages/InterviewPage';
 import { AdminPage, AdminSignIn } from './pages/AdminPage';
 import { AdminAvailabilityPage } from './pages/AdminAvailabilityPage';
 import { VisitorBookingActionPage } from './pages/VisitorBookingActionPage';
+import SecurityMonitoringConsole from './sections/SMCSection';
 import { Footer } from './sections/Footer';
 
 function ScrollToTop() {
@@ -55,6 +56,7 @@ export const App: React.FC = () => (
         <Route path="/schedule" element={<SchedulePage />} />
         <Route path="/recruiter" element={<RecruiterPage />} />
         <Route path="/interview" element={<InterviewPage />} />
+        <Route path="/smc" element={<SecurityMonitoringConsole />} />
         <Route path="/admin/sign-in" element={<AdminSignIn />} />
         <Route path="/admin" element={<AdminPage />} />
         <Route path="/admin/availability" element={<AdminAvailabilityPage />} />
