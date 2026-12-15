@@ -23,11 +23,11 @@ Do not expose `SUPABASE_SERVICE_ROLE_KEY`, Resend, Google, rate-limit, or remind
 
 ## 3. Email delivery
 
-Configure a verified sending domain and sender in Resend, then set:
+Configure a verified sender address in Resend, then set:
 
 - `RESEND_API_KEY`
-- `EMAIL_FROM`
-- `OWNER_EMAIL`
+- `EMAIL_FROM=Abhishek Babariya <abhibabariya007@gmail.com>`
+- `OWNER_EMAIL=abhibabariya007@gmail.com`
 
 Test both owner notification and visitor confirmation using a controlled email address before publishing.
 
